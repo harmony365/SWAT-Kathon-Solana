@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SWAT Monitor Options</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>SWAT Monitor Configuration</h1>
+
+      <label>
+        Solana RPC URL
+        <input id="rpcUrl" type="text" />
+      </label>
+
+      <label>
+        Poll every (seconds)
+        <input id="pollSeconds" type="number" min="30" step="10" />
+      </label>
+
+      <label class="checkbox">
+        <input id="enableNotifications" type="checkbox" />
+        Enable desktop notifications
+      </label>
+
+      <label>
+        Watched wallets/contracts/pools (one per line: label|type|address)
+        <textarea id="watchedAddresses" rows="8"></textarea>
+      </label>
+
+      <label>
+        Watched tokens (one per line: label|tokenAddress|minPriceChangePct)
+        <textarea id="watchedTokens" rows="6"></textarea>
+      </label>
+
+      <div class="actions">
+        <button id="save">Save</button>
+        <span id="status"></span>
+      </div>
+    </main>
+
+    <script src="options.js"></script>
+  </body>
+</html>

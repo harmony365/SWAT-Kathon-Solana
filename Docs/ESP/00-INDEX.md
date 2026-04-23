@@ -11,6 +11,8 @@ Este directorio documenta lo implementado y mejorado en `frontendv2`.
 - `05-CAMBIOS-REALIZADOS.md`: historial consolidado de mejoras hechas en esta sesion.
 - `06-SCRIPT-HEADER-POLICY.md`: politica obligatoria de encabezado para scripts y validacion pre-push.
 - `SOLANA_GLOBE_INSTALL.md`: guia de instalacion del componente Solana Validator Globe.
+- `07-MONITOREO-TIEMPO-REAL.md`: matriz enumerada de monitoreo en tiempo real para extension.
+- `08-INSTALACION-EXTENSION-CHROME.md`: instalacion y configuracion de la extension Chrome.
 
 ## Objetivo
 Mantener una referencia tecnica clara para evolucionar ForensIQ sin perder consistencia visual, de navegacion y de build.

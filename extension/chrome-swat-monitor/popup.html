@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SWAT Monitor</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <h1>SWAT Solana Monitor</h1>
+      <section class="stats">
+        <div><strong>Last run:</strong> <span id="lastRunAt">-</span></div>
+        <div><strong>Last error:</strong> <span id="lastError">None</span></div>
+        <div><strong>Watchlist:</strong> <span id="watchCount">0</span></div>
+      </section>
+      <section>
+        <h2>Recent events</h2>
+        <ul id="events"></ul>
+      </section>
+      <section class="actions">
+        <button id="runNow">Run now</button>
+        <button id="openOptions">Options</button>
+      </section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

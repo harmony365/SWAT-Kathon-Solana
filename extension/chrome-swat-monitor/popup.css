@@ -1,0 +1,57 @@
+body {
+  font-family: Arial, sans-serif;
+  min-width: 360px;
+  margin: 0;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.panel {
+  padding: 12px;
+}
+
+h1 {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+}
+
+h2 {
+  margin: 12px 0 8px;
+  font-size: 14px;
+}
+
+.stats div {
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+#events {
+  margin: 0;
+  padding-left: 16px;
+  max-height: 180px;
+  overflow: auto;
+}
+
+#events li {
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+button {
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #334155;
+}
