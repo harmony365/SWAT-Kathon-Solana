@@ -1,0 +1,37 @@
+{
+  "name": "solana-threat-cockpit-frontendv2",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "clean": "node -e \"const fs=require('fs');['.next','out','tsconfig.tsbuildinfo'].forEach(p=>{try{fs.rmSync(p,{recursive:true,force:true});}catch(_){}})\"",
+    "prebuild": "npm run clean",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "headers:apply": "node scripts/enforce-script-headers.mjs --apply",
+    "headers:apply:first-setup": "node scripts/enforce-script-headers.mjs --apply --first-setup",
+    "headers:check": "node scripts/enforce-script-headers.mjs --check",
+    "headers:install-hook": "node scripts/install-header-hook.mjs"
+  },
+  "dependencies": {
+    "framer-motion": "^12.38.0",
+    "lucide-react": "^1.8.0",
+    "next": "14.2.30",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-force-graph-2d": "^1.27.0",
+    "sharp": "^0.34.5",
+    "three": "^0.183.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.2.2",
+    "@types/node": "^25.6.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.183.1",
+    "autoprefixer": "^10.4.27",
+    "postcss": "^8.5.9",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^6.0.2"
+  }
+}
