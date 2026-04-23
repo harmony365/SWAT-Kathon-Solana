@@ -57,6 +57,12 @@ document.getElementById("runNow").addEventListener("click", () => {
   });
 });
 
+document.getElementById("clearEvents").addEventListener("click", () => {
+  chrome.runtime.sendMessage({ type: "CLEAR_EVENTS" }, () => {
+    loadData();
+  });
+});
+
 document.getElementById("openOptions").addEventListener("click", () => {
   chrome.runtime.openOptionsPage();
 });

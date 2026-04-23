@@ -72,6 +72,14 @@ SOL|So11111111111111111111111111111111111111112|3
 
 2. Si hay errores RPC:
 - Cambia a un endpoint RPC privado.
+- Error tipico: `RPC HTTP 403` o `Failed to fetch` en endpoints publicos.
+- Solucion: usar un RPC con API key (Helius, QuickNode, Alchemy, Chainstack).
+- Ejemplos de formato:
+```txt
+https://mainnet.helius-rpc.com/?api-key=TU_API_KEY
+https://solana-mainnet.g.alchemy.com/v2/TU_API_KEY
+https://TU_SUBDOMINIO.solana-mainnet.quiknode.pro/TU_API_KEY/
+```
 
 3. Si no hay precio de token:
 - Verifica que el token exista en DexScreener.

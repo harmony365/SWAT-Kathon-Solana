@@ -13,6 +13,10 @@
 //
 const DEFAULT_CONFIG = {
   rpcUrl: "https://api.mainnet-beta.solana.com",
+  rpcFallbackUrls: [
+    "https://rpc.ankr.com/solana",
+    "https://solana-api.projectserum.com"
+  ],
   pollSeconds: 30,
   enableNotifications: true,
   watchedAddresses: [],
@@ -25,7 +29,8 @@ const DEFAULT_STATE = {
   lastSlot: null,
   lastSeenSignatures: {},
   tokenState: {},
-  recentEvents: []
+  recentEvents: [],
+  unreadAlerts: 0
 };
 
 async function getConfig() {
@@ -53,11 +58,27 @@ async function rpcCall(rpcUrl, method, params = []) {
       params
     })
   });
+  if (!response.ok) {
+    throw new Error(`RPC HTTP ${response.status}: ${response.statusText}`);
+  }
   const payload = await response.json();
   if (payload.error) {
     throw new Error(payload.error.message || `RPC error: ${method}`);
   }
   return payload.result;
+}
+
+async function rpcCallWithFallback(config, method, params = []) {
+  const candidates = [config.rpcUrl, ...(config.rpcFallbackUrls || [])].filter(Boolean);
+  const errors = [];
+  for (const url of candidates) {
+    try {
+      return await rpcCall(url, method, params);
+    } catch (error) {
+      errors.push(`${url} => ${String(error?.message || error)}`);
+    }
+  }
+  throw new Error(`RPC call failed (${method}). Tried: ${errors.join(" | ")}`);
 }
 
 function pushEvent(state, message, level = "info") {
@@ -68,6 +89,29 @@ function pushEvent(state, message, level = "info") {
   };
   const recentEvents = [nextEvent, ...(state.recentEvents || [])].slice(0, 30);
   state.recentEvents = recentEvents;
+  if (level === "alert" || level === "error") {
+    state.unreadAlerts = Number(state.unreadAlerts || 0) + 1;
+  }
+}
+
+function setBadgeIdle() {
+  chrome.action.setBadgeText({ text: "" });
+}
+
+function setBadgeRunning() {
+  chrome.action.setBadgeText({ text: "..." });
+  chrome.action.setBadgeBackgroundColor({ color: "#2563EB" });
+}
+
+function setBadgeError() {
+  chrome.action.setBadgeText({ text: "ERR" });
+  chrome.action.setBadgeBackgroundColor({ color: "#B91C1C" });
+}
+
+function setBadgeAlert(count) {
+  const value = Math.min(99, Number(count || 0));
+  chrome.action.setBadgeText({ text: value > 0 ? String(value) : "" });
+  chrome.action.setBadgeBackgroundColor({ color: "#EA580C" });
 }
 
 async function notify(config, title, message) {
@@ -81,7 +125,7 @@ async function notify(config, title, message) {
 }
 
 async function checkRpcHealth(config, state) {
-  const slot = await rpcCall(config.rpcUrl, "getSlot");
+  const slot = await rpcCallWithFallback(config, "getSlot");
   if (state.lastSlot !== null && slot <= state.lastSlot) {
     const msg = `RPC health warning: slot stalled (${slot}).`;
     pushEvent(state, msg, "warn");
@@ -94,7 +138,7 @@ async function checkAddressActivity(config, state) {
   const lastSeenSignatures = { ...(state.lastSeenSignatures || {}) };
   for (const target of config.watchedAddresses) {
     if (!target?.address) continue;
-    const result = await rpcCall(config.rpcUrl, "getSignaturesForAddress", [
+    const result = await rpcCallWithFallback(config, "getSignaturesForAddress", [
       target.address,
       { limit: 1 }
     ]);
@@ -125,7 +169,7 @@ async function fetchTokenPriceUsd(tokenAddress) {
   const url = `https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(tokenAddress)}`;
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`DexScreener error ${response.status}`);
+    throw new Error(`DexScreener HTTP ${response.status}: ${response.statusText}`);
   }
   const payload = await response.json();
   const pair = pickBestPair(payload?.pairs || []);
@@ -164,19 +208,44 @@ async function checkTokenPrices(config, state) {
 async function runMonitoringCycle() {
   const config = await getConfig();
   const state = await getState();
+  setBadgeRunning();
 
+  const cycleErrors = [];
   try {
     await checkRpcHealth(config, state);
-    await checkAddressActivity(config, state);
-    await checkTokenPrices(config, state);
-    state.lastError = null;
-    state.lastRunAt = new Date().toISOString();
   } catch (error) {
-    state.lastError = String(error?.message || error);
-    pushEvent(state, `Cycle error: ${state.lastError}`, "error");
+    const message = `RPC health error: ${String(error?.message || error)}`;
+    cycleErrors.push(message);
+    pushEvent(state, message, "error");
   }
 
+  try {
+    await checkAddressActivity(config, state);
+  } catch (error) {
+    const message = `Address activity error: ${String(error?.message || error)}`;
+    cycleErrors.push(message);
+    pushEvent(state, message, "error");
+  }
+
+  try {
+    await checkTokenPrices(config, state);
+  } catch (error) {
+    const message = `Token price error: ${String(error?.message || error)}`;
+    cycleErrors.push(message);
+    pushEvent(state, message, "error");
+  }
+
+  state.lastError = cycleErrors.length > 0 ? cycleErrors.join(" | ") : null;
+  state.lastRunAt = new Date().toISOString();
   await setState(state);
+
+  if (cycleErrors.length > 0) {
+    setBadgeError();
+  } else if (Number(state.unreadAlerts || 0) > 0) {
+    setBadgeAlert(state.unreadAlerts);
+  } else {
+    setBadgeIdle();
+  }
 }
 
 async function scheduleAlarm(seconds) {
@@ -189,6 +258,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   await chrome.storage.local.set({ monitorConfig: config });
   await chrome.storage.local.set({ monitorState: DEFAULT_STATE });
   await scheduleAlarm(config.pollSeconds);
+  setBadgeIdle();
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
@@ -206,6 +276,19 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "RELOAD_SCHEDULE") {
     getConfig()
       .then((config) => scheduleAlarm(config.pollSeconds))
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => sendResponse({ ok: false, error: String(error?.message || error) }));
+    return true;
+  }
+  if (message?.type === "CLEAR_EVENTS") {
+    getState()
+      .then(async (state) => {
+        state.recentEvents = [];
+        state.lastError = null;
+        state.unreadAlerts = 0;
+        await setState(state);
+        setBadgeIdle();
+      })
       .then(() => sendResponse({ ok: true }))
       .catch((error) => sendResponse({ ok: false, error: String(error?.message || error) }));
     return true;

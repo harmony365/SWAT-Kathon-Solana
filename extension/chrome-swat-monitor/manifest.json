@@ -9,8 +9,7 @@
     "notifications"
   ],
   "host_permissions": [
-    "https://api.mainnet-beta.solana.com/*",
-    "https://api.dexscreener.com/*"
+    "https://*/*"
   ],
   "background": {
     "service_worker": "background.js"
